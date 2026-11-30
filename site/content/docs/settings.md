@@ -13,8 +13,8 @@ to change it.
 
 Typing filters the rows. Each word you type must be in a row's title or in
 the value beside it, in any order and any case: `key api` finds API key, and
-`nvim` finds Editor when that is the editor. `ai` finds the API URL and API
-key rows too. The letters of a word need only be there in order: `akey`
+`nvim` finds Editor when that is the editor. `ai` finds the API URL, API key
+and Local server URL rows too. The letters of a word need only be there in order: `akey`
 finds API key as well. The best match comes first: a word as you typed it
 ahead of one with letters in between, the start of a word ahead of its
 middle, a title ahead of a value. Extensions and each setting's choices
@@ -30,6 +30,7 @@ filter the same way, and so does every other view.
 | Web search for AI | `web` | whether that model may search the web |
 | API URL | `ai_url` | the server an `openai:` or `lmstudio:` model talks to |
 | API key | `ai_key` | the key for that server; empty uses `OPENAI_API_KEY` |
+| Local server URL | `local_url` | a model server on your machine with the OpenAI API, for `local:` models; no key is sent |
 | Editor | `editor` | what notes, tasks and Edit actions open in, inside the panel |
 | Used recently | `recent` | whether the five things you opened last come first |
 | Week starts on | `week` | `monday` or `sunday`: where This week ends in Tasks and Reminders |

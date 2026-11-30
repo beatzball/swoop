@@ -10,8 +10,10 @@ import (
 	"io"
 	"net"
 	"os/exec"
+	"slices"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/beatzball/swoop/internal/settings"
 	"github.com/beatzball/swoop/internal/tool"
@@ -29,7 +31,8 @@ type Choice struct {
 
 // Choices lists what is actually here: claude and codex when on PATH
 // (and says so when not), each ollama model, each model LM Studio's
-// server offers, openai with the model name typed after "openai:", and
+// server offers, each model the local server offers under the name it
+// gives itself, openai with the model name typed after "openai:", and
 // the line of your own. query is the bar's text, which may be that
 // typed name.
 func Choices(query string) []Choice {
@@ -52,6 +55,10 @@ func Choices(query string) []Choice {
 	}
 	for _, m := range LMStudio() {
 		cs = append(cs, Choice{Value: "lmstudio:" + m, Title: "lmstudio " + m, Note: "local, streamed; no web"})
+	}
+	name, ids := Local()
+	for _, m := range ids {
+		cs = append(cs, Choice{Value: "local:" + m, Title: name + " " + m, Note: "local, streamed; no web"})
 	}
 	cs = append(cs,
 		Choice{Value: "openai:gpt-5", Title: "openai gpt-5", Note: "needs an API key; type openai:<model> for another"},
@@ -87,9 +94,17 @@ func parseOllamaList(out string) []string {
 }
 
 // Current is the ai setting in words: the value, or what the defaults
-// would pick.
+// would pick. A local:<model> the server still offers reads the way the
+// list wrote it, the server's name and the model; one it no longer
+// offers, or a server that is down, shows the value as it is.
 func Current() string {
-	if v := settings.Get(settings.AI, ""); v != "" {
+	v := settings.Get(settings.AI, "")
+	if m, ok := strings.CutPrefix(v, "local:"); ok && m != "" {
+		if name, ids := Local(); slices.Contains(ids, m) {
+			return name + " " + m
+		}
+	}
+	if v != "" {
 		return v
 	}
 	return "default: the line in ~/.config/" + tool.Name() + "/ai, else claude, else ollama"
@@ -109,26 +124,95 @@ func LMStudio() []string {
 	if !strings.Contains(base, "localhost") && !strings.Contains(base, "127.0.0.1") {
 		base = "http://localhost:1234/v1"
 	}
+	var ids []string
+	for _, m := range listModels(base) {
+		ids = append(ids, m.id)
+	}
+	return ids
+}
+
+// Local asks the server at the local_url setting what models it has,
+// and what to call it: the name it gives itself, so the list says whose
+// models they are and swoop need not name the server. Nothing when the
+// setting is empty or the server does not answer in a moment.
+func Local() (name string, ids []string) {
+	base := strings.TrimSpace(settings.Get(settings.LocalURL, ""))
+	if base == "" {
+		return "", nil
+	}
+	ms := listModels(base)
+	for _, m := range ms {
+		ids = append(ids, m.id)
+	}
+	return serverName(ms), ids
+}
+
+// served is one model a server lists, and who the server says owns it.
+type served struct {
+	id, owner string
+}
+
+// listModels asks the OpenAI-shaped server at base for GET /models,
+// embeddings left out: they cannot answer.
+func listModels(base string) []served {
 	host, path := splitURL(base)
 	body, ok := get(host, path+"/models", 800*time.Millisecond)
 	if !ok {
 		return nil
 	}
+	return parseModels(body)
+}
+
+// parseModels takes the ids and owners out of a /models answer.
+func parseModels(body []byte) []served {
 	var out struct {
 		Data []struct {
-			ID string `json:"id"`
+			ID      string `json:"id"`
+			OwnedBy string `json:"owned_by"`
 		} `json:"data"`
 	}
 	if json.Unmarshal(body, &out) != nil {
 		return nil
 	}
-	var ids []string
+	var ms []served
 	for _, m := range out.Data {
 		if !strings.Contains(m.ID, "embed") {
-			ids = append(ids, m.ID)
+			ms = append(ms, served{id: m.ID, owner: m.OwnedBy})
 		}
 	}
-	return ids
+	return ms
+}
+
+// genericOwners are what servers put in owned_by when it names nobody:
+// LM Studio's "organization_owner", Ollama's "library", OpenAI's
+// "system". A row reading "library qwen3" would be nonsense.
+var genericOwners = map[string]bool{
+	"organization_owner": true,
+	"library":            true,
+	"system":             true,
+	"user":               true,
+	"owner":              true,
+}
+
+// serverName is what the list calls the server: the first owned_by that
+// is a short plain word and names something, else "local". Plain means
+// letters, digits, '.', '-' and '_' only, since it is printed into the
+// terminal and a server could put anything there.
+func serverName(ms []served) string {
+	for _, m := range ms {
+		o := strings.TrimSpace(m.owner)
+		if o == "" || len(o) > 32 || genericOwners[strings.ToLower(o)] || !plainWord(o) {
+			continue
+		}
+		return o
+	}
+	return "local"
+}
+
+func plainWord(s string) bool {
+	return !strings.ContainsFunc(s, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune(".-_", r)
+	})
 }
 
 // splitURL takes "http://host:port/v1" apart into "host:port" and "/v1".
@@ -143,7 +227,7 @@ func splitURL(base string) (host, path string) {
 
 // get is an HTTP/1.0 GET over a plain socket: the request written, the
 // headers skipped, the body returned. Only for a server on this machine
-// that answers in one piece, which LM Studio's model list is.
+// that answers in one piece, which an OpenAI-shaped model list is.
 func get(host, path string, timeout time.Duration) ([]byte, bool) {
 	conn, err := net.DialTimeout("tcp", host, timeout)
 	if err != nil {

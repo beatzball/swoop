@@ -144,6 +144,23 @@ var all = []setting{
 		},
 	},
 	{
+		key: settings.LocalURL, title: "Local server URL", icon: "󰒋", words: "ai",
+		explain: "A model server on this machine with the OpenAI API: the base URL ending\nin /v1, plain http. Its models are listed under AI model with the name\nthe server gives itself. No key is sent. Type one to use it.",
+		value: func() string {
+			if v := settings.Get(settings.LocalURL, ""); v != "" {
+				return v
+			}
+			return "not set"
+		},
+		choices: func(query string) []choice {
+			cs := []choice{{value: "", title: "None", note: "no local server"}}
+			if q := strings.TrimSpace(query); strings.HasPrefix(q, "http://") {
+				cs = append([]choice{{value: q, title: q, note: "what you typed", typed: true}}, cs...)
+			}
+			return cs
+		},
+	},
+	{
 		key: settings.EditorKey, title: "Editor", icon: "󰏫",
 		explain: "What a note opens in, and the task list, and a text file from Search\nFiles: inside the panel, with the whole terminal, and quitting it brings\nthe list back. Empty means $EDITOR, and with neither, nano. Type a\ncommand to use it: emacs -nw, or anything on your PATH.",
 		value:   editorValue,

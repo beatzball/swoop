@@ -222,8 +222,9 @@ func TestEveryIconIsOneCell(t *testing.T) {
 		check(s.key, get(s.key, ""))
 	}
 	for key, typed := range map[string]string{
-		settings.Hotkey: "ctrl+alt+k",
-		settings.AIURL:  "http://localhost:8080/v1",
+		settings.Hotkey:   "ctrl+alt+k",
+		settings.AIURL:    "http://localhost:8080/v1",
+		settings.LocalURL: "http://127.0.0.1:8080/v1",
 	} {
 		check(key+", typed", get(key, typed))
 	}
@@ -249,6 +250,7 @@ func TestTypedValueRowIsShown(t *testing.T) {
 		settings.AI:        "openai:some-model",
 		settings.AIURL:     "http://localhost:8080/v1",
 		settings.AIKey:     "sk-test-0123456789",
+		settings.LocalURL:  "http://127.0.0.1:8080/v1",
 		settings.EditorKey: "myed --clean",
 	}
 	for _, s := range all {
@@ -307,8 +309,8 @@ func TestSettingsFilterByWords(t *testing.T) {
 		"ai key":    "API key",
 		"key api":   "API key",
 		"api key":   "API key",
-		"ai url":    "API URL",
-		"ai":        "AI model|Web search for AI|API URL|API key",
+		"ai url":    "API URL|Local server URL",
+		"ai":        "AI model|Web search for AI|API URL|API key|Local server URL",
 		"nvim":      "Editor",
 		"NVIM edit": "Editor",
 		"folder":    "Open the config folder",

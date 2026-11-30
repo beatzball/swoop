@@ -16,7 +16,7 @@ import (
 // and the answer on its stdout, or an HTTP API in the OpenAI chat shape.
 // Two transports cover every preset; see the models design (#109).
 type provider struct {
-	name string // the preset, for messages: "claude", "lmstudio", "a line of your own"
+	name string // the preset, for messages: "claude", "lmstudio", "local server", "a line of your own"
 	// The command kind.
 	line string
 	// The API kind.
@@ -88,6 +88,15 @@ func resolve() (provider, error) {
 	case kind == "lmstudio" && rest != "":
 		base := settings.Get(settings.AIURL, lmStudioURL)
 		return provider{name: "lmstudio", api: true, url: base, model: rest, key: settings.Get(settings.AIKey, "lm-studio")}, nil
+	case kind == "local" && rest != "":
+		// A server on this machine with the OpenAI API, at its own
+		// setting. No key: it is yours, on your machine. A server that
+		// wants one is openai:<model> with API URL and API key.
+		base := strings.TrimSpace(settings.Get(settings.LocalURL, ""))
+		if base == "" {
+			return provider{}, errors.New("no local server: set its address in Settings (Local server URL), for example http://127.0.0.1:8080/v1")
+		}
+		return provider{name: "local server", api: true, url: base, model: rest}, nil
 	case kind == "openai" && rest != "":
 		base := settings.Get(settings.AIURL, openAIURL)
 		key := settings.Get(settings.AIKey, os.Getenv("OPENAI_API_KEY"))

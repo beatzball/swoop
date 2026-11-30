@@ -9,6 +9,16 @@ so here.
 
 ## [Unreleased]
 
+### Added
+
+- **Ask AI talks to any model server on your machine, under its own
+  name.** Set Local server URL in Settings to a server with the OpenAI
+  API, such as `http://127.0.0.1:8080/v1`, and its models are listed
+  under AI model and ctrl-k as `<name> <model>`, with the name the
+  server gives itself, where before such a server had to pose as LM
+  Studio. The address is its own setting, so `openai:` models and LM
+  Studio's list stay where they were, and no API key is sent to it. (#281)
+
 ## [0.16.1] - 2026-10-22
 
 After `brew install`, swoop says what to do next.
