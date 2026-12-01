@@ -122,6 +122,16 @@ func TestResolvePresets(t *testing.T) {
 	if p.responses || p.canSearch || webNote(p) == "" {
 		t.Fatalf("another host: chat completions, and the note that it cannot search: %+v", p)
 	}
+	set("ai", "local:qwen3-8b")
+	if _, err := resolve(); err == nil || !strings.Contains(err.Error(), "Local server URL") {
+		t.Fatalf("local with no address says where to set it: %v", err)
+	}
+	set("local_url", "http://127.0.0.1:8080/v1")
+	p, err = resolve()
+	// The API key is set above, for openai; a local server must not get it.
+	if err != nil || !p.api || p.url != "http://127.0.0.1:8080/v1" || p.model != "qwen3-8b" || p.key != "" || p.canSearch || webNote(p) == "" {
+		t.Fatalf("local: its own address, no key, and the note that it cannot search: %+v %v", p, err)
+	}
 	set("ai", "some command of mine")
 	p, _ = resolve()
 	if p.api || p.line != "some command of mine" {

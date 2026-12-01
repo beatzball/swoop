@@ -196,6 +196,7 @@ conversation row in the pane:
 | Codex | `codex` | no, answers whole | yes, with the switch |
 | Ollama | `ollama:<model>`, each one listed | yes | no |
 | LM Studio | `lmstudio:<model>`, each loaded one listed | yes | no |
+| another model server on your machine with the OpenAI API | `local:<model>`, its address under Local server URL; each model listed under the name the server gives itself | yes | no |
 | an OpenAI key | `openai:<model>`, key under API key | yes | yes, with the switch |
 | OpenRouter, Groq, vLLM, any server with the OpenAI API | `openai:<model>`, its address under API URL | yes | no |
 | anything else | the line in `~/.config/swoop/ai` | if it does | if it does |

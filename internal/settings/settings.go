@@ -72,6 +72,12 @@ const (
 	AIKey = "ai_key"
 )
 
+// LocalURL is where local:<model> goes: a model server on this machine
+// with the OpenAI API, the base URL ending in /v1. Its own key, not
+// AIURL, so pointing it at a local server leaves openai:<model> and
+// LM Studio's list where they were. Unset, there is no local server.
+const LocalURL = "local_url"
+
 // Web says whether the model may search and fetch the web: "on" or "off".
 const (
 	Web        = "web"
