@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/beatzball/swoop/internal/nav"
 	"github.com/beatzball/swoop/internal/protocol"
 	"github.com/beatzball/swoop/internal/tool"
+	"github.com/beatzball/swoop/internal/usage"
 )
 
 func TestMatchingNeedsEveryWord(t *testing.T) {
@@ -97,7 +99,8 @@ func TestRootRowsListsOnceAndKeeps(t *testing.T) {
 	}
 	titles := func(query string) string {
 		var ts []string
-		for _, it := range rootRows(query) {
+		items, _ := rootRows(query)
+		for _, it := range items {
 			ts = append(ts, it.ID+"="+it.Title)
 		}
 		return strings.Join(ts, ", ")
@@ -246,5 +249,108 @@ func TestLateListsAreLoggedAtTheStart(t *testing.T) {
 	data, err := os.ReadFile(latePath())
 	if err != nil || strings.Count(string(data), "\n") != 2 || strings.Contains(string(data), "notes") {
 		t.Fatalf("the log: %q, %v", data, err)
+	}
+}
+
+// rootFixture installs the extensions the root order tests list: apps,
+// kept for the run; two plain ones, whose titles sort ahead of the apps';
+// window and system with their groups; one more that joins Desktop, and
+// one with a group of its own. It returns a function that lists the root
+// for a text as one string: a header as [Title], a recent row with a *.
+func rootFixture(t *testing.T) func(query string) string {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("bash scripts do not run as executables on Windows")
+	}
+	dir, tmp := t.TempDir(), t.TempDir()
+	t.Setenv("SWOOP_EXTENSIONS", dir)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	t.Setenv(envOnce, filepath.Join(tmp, "once"))
+	t.Setenv(envIcons, "")
+	script := func(lines ...string) string {
+		body := `[ "$1" = list ] || exit 0` + "\n"
+		for _, l := range lines {
+			id, title, _ := strings.Cut(l, "=")
+			body += `printf '%s\t%s\t\t%s\t\n' '` + id + `' command '` + title + "'\n"
+		}
+		return body
+	}
+	fakeExt(t, dir, "apps", script("zed=Zed", "alpha=Alpha"), map[string]string{"cache": "run\n"})
+	fakeExt(t, dir, "calc", script("b=Beta"), nil)
+	fakeExt(t, dir, "notes", script("n=aardvark"), nil)
+	fakeExt(t, dir, "window", script("right=Right Half", "left=Left Half"), map[string]string{"root-group": "Window\n"})
+	fakeExt(t, dir, "system", script("sleep=Sleep", "lock=Lock Screen"), map[string]string{"root-group": "Desktop\n"})
+	fakeExt(t, dir, "extra", script("trash=Empty Trash"), map[string]string{"root-group": "Desktop\n"})
+	fakeExt(t, dir, "odd", script("play=Play"), map[string]string{"root-group": "Media\n"})
+	return func(query string) string {
+		t.Helper()
+		items, err := rows(&nav.State{}, query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, it := range items {
+			switch {
+			case it.Kind == "group":
+				got = append(got, "["+it.Title+"]")
+			case strings.Contains(it.Subtitle, usage.Mark):
+				got = append(got, it.Title+"*")
+			default:
+				got = append(got, it.Title)
+			}
+		}
+		return strings.Join(got, ", ")
+	}
+}
+
+// recentLog writes the usage log with these ids opened, oldest first.
+func recentLog(t *testing.T, ids ...string) {
+	t.Helper()
+	path := usage.Path()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	var log string
+	for i, id := range ids {
+		log += `{"t":"2026-12-0` + strconv.Itoa(i+1) + `T10:00:00Z","id":"` + id + `","kind":"command"}` + "\n"
+	}
+	if err := os.WriteFile(path, []byte(log), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// With no text the root is: the apps by title, then every other
+// extension's rows by title, then the groups under their headers, Window
+// and then Desktop, and any other after them. An extension that names
+// Desktop in its root-group file joins system's rows there.
+func TestRootOrderWithNoText(t *testing.T) {
+	list := rootFixture(t)
+	want := "Alpha, Zed, aardvark, Beta, [Window], Left Half, Right Half, [Desktop], Empty Trash, Lock Screen, Sleep, [Media], Play"
+	if got := list(""); got != want {
+		t.Fatalf("root:\n got %s\nwant %s", got, want)
+	}
+}
+
+// The recent rows lead, newest first, whatever their group, and are not
+// repeated under it. A header with no row left under it is dropped.
+func TestRootRecentsStayFirst(t *testing.T) {
+	list := rootFixture(t)
+	recentLog(t, "ext/odd/play", "ext/apps/zed", "ext/window/left")
+	want := "Left Half*, Zed*, Play*, Alpha, aardvark, Beta, [Window], Right Half, [Desktop], Empty Trash, Lock Screen, Sleep"
+	if got := list(""); got != want {
+		t.Fatalf("root:\n got %s\nwant %s", got, want)
+	}
+}
+
+// With text in the bar fzf ranks the rows by how well they match, so a
+// header could not sit over its rows: there is none. The order under the
+// ranking, fzf's last tiebreak, is the same as without text.
+func TestRootHeadersDropWithText(t *testing.T) {
+	list := rootFixture(t)
+	recentLog(t, "ext/system/sleep")
+	want := "Sleep*, Alpha, Zed, aardvark, Beta, Left Half, Right Half, Empty Trash, Lock Screen, Play"
+	if got := list("half"); got != want {
+		t.Fatalf("root for half:\n got %s\nwant %s", got, want)
 	}
 }

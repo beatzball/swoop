@@ -9,6 +9,43 @@ so here.
 
 ## [Unreleased]
 
+### Added
+
+- **Apps are found by a second name.** On Linux an app is also found by
+  the last part of its desktop file's reverse-DNS name, shown dim after
+  its own:
+  "nautilus" finds Files, which shows as `Files nautilus`. On macOS
+  Finder is in the list now, and "files" finds it too (`Finder files`).
+  The word shows because the list matches only what it shows. The
+  `Keywords=` lists in desktop files are not used: they run to five or
+  six words, and each would show on the row
+- **Window rows work on Linux under Hyprland.** Left Half, Maximize and
+  the rest move a window through `hyprctl`. In a terminal they move
+  that terminal, as on macOS. In a panel of its own, which says so with
+  `SWOOP_SHELL` set (as the macOS frame does), they move the window you
+  were in before the panel. Next and Previous Display take the window to
+  the workspace the other screen shows. Hyprland places only a floating
+  window this way, so a tiled one says so and stays. Without Hyprland the rows still say they
+  do not work on this system yet
+
+### Changed
+
+- **The list puts your apps first, and groups the rest.** With the bar
+  empty, the root list is the recent rows, then your apps, then every
+  other row by title, then the window actions under a Window header and
+  the system actions under a Desktop header. Before, everything after
+  the recent rows was one list by title, so Lock Screen sat among the
+  apps. Typing ranks the rows as before, with no headers. An extension
+  joins a group with a `root-group` file beside it, which makes the
+  extension contract 1.1
+
+### Fixed
+
+- **An app opened from the list stays open on Linux.** It starts in a
+  session of its own, so it is not hung up when the launcher's window
+  closes. Before, an app that `gio launch` started itself got the hang
+  up, and some, such as Chromium browsers, quit on it
+
 ## [0.17.0] - 2026-12-01
 
 Ask AI talks to any model server on your machine, under its own name.

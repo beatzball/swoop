@@ -7,6 +7,7 @@ package apps
 import (
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/beatzball/swoop/internal/protocol"
 )
@@ -31,4 +32,29 @@ func List() ([]protocol.Item, error) {
 		return strings.ToLower(items[i].Title) < strings.ToLower(items[j].Title)
 	})
 	return items, nil
+}
+
+// withWord gives an app's title a second word it is found by, shown dim
+// after the name: "Files nautilus", "Finder files". At the root fzf
+// matches the title only, and it cannot match a word it does not show
+// (its --nth reads the shown line), so the word is in the title, dim, as
+// the contract lets a title carry colour. A word the name already holds,
+// in any case and with or without its spaces and dashes, adds nothing and
+// is left out: "Firefox" stays "Firefox".
+func withWord(title, word string) string {
+	if word == "" || strings.Contains(letters(title), letters(word)) {
+		return title
+	}
+	return title + " \x1b[2m" + word + "\x1b[22m"
+}
+
+// letters is s in lower case with only its letters and digits, so "Text
+// Editor" holds "texteditor" and "Google Chrome" holds "google-chrome".
+func letters(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return unicode.ToLower(r)
+		}
+		return -1
+	}, s)
 }

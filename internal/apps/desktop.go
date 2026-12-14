@@ -193,13 +193,32 @@ func desktopItems(dirs []string) []protocol.Item {
 			items = append(items, protocol.Item{
 				// The desktop file's path is the id: unique, stable, and
 				// what `gio launch` takes. swoop-run gets it back as is.
-				ID:    path,
-				Kind:  Kind,
-				Icon:  Icon,
-				Title: d.Name,
+				ID:   path,
+				Kind: Kind,
+				Icon: Icon,
+				// The file's own id finds the app too: GNOME's Files is
+				// org.gnome.Nautilus.desktop, and people type "nautilus".
+				// Keywords= is not read: its lists run to five or six
+				// words, and every word that finds a row shows on it.
+				Title: withWord(d.Name, idWord(name)),
 				// No subtitle, as on the Mac: the path is in the preview.
 			})
 		}
 	}
 	return items
+}
+
+// idWord is the last part of a reverse-DNS desktop file id, in lower
+// case: the program's own name, where the Name= is a plain word for what
+// it does. "org.gnome.Nautilus.desktop" is "nautilus". Any other id gives
+// no word: a file name with fewer than three parts is a handle, often a
+// distribution's own ("example-web-app.desktop"), not a name
+// people type, and a last part of "desktop" is a file named twice over.
+func idWord(file string) string {
+	parts := strings.Split(strings.TrimSuffix(file, ".desktop"), ".")
+	last := strings.ToLower(parts[len(parts)-1])
+	if len(parts) < 3 || last == "desktop" {
+		return ""
+	}
+	return last
 }

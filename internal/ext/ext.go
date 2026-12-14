@@ -195,6 +195,24 @@ func (e Extension) Keyword() string {
 	return fields[0]
 }
 
+// RootGroupFile names the file beside an extension's executable that puts
+// its root rows under a header, after every row without one: the header's
+// title on the first line, "Window" for window. Extensions that name the
+// same title share one header.
+const RootGroupFile = "root-group"
+
+// RootGroup returns the title of the header the extension's root rows sit
+// under, or "" without one. The whole first line, its spaces squeezed to
+// one: a title may be two words, and a tab would break the row it becomes.
+func (e Extension) RootGroup() string {
+	data, err := os.ReadFile(filepath.Join(e.Dir, RootGroupFile))
+	if err != nil {
+		return ""
+	}
+	line, _, _ := strings.Cut(string(data), "\n")
+	return strings.Join(strings.Fields(line), " ")
+}
+
 // SplitKeyword splits the root bar's text into a keyword and the rest.
 // The keyword is the first word, and only once a space follows it: "def
 // ap" is "def" and "ap", "def " is "def" and "". The word alone is not a

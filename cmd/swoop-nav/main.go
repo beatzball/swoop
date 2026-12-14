@@ -26,7 +26,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -416,9 +415,10 @@ func actionsFor(id string) []protocol.Item {
 
 // rows lists the current pane. At the root that is the rows kept for the
 // run plus whatever the other extensions answer for the text (rootRows),
-// in one order by title, so a calculator's row for "2+2" sits in the same
-// list as the rest; with a keyword first, only that extension's rows (see
-// scoped).
+// in one list, so a calculator's row for "2+2" sits in the same list as
+// the rest: the recent rows, the apps, the rest by title, then the
+// groups (rootOrder); with a keyword first, only that extension's rows
+// (see scoped).
 // Inside a view it is whatever the view's extension answers. In an actions
 // pane it is the target's actions, filtered by the text.
 func rows(st *nav.State, query string) ([]protocol.Item, error) {
@@ -431,18 +431,16 @@ func rows(st *nav.State, query string) ([]protocol.Item, error) {
 	}
 	query = strings.TrimSpace(query)
 	if top == nil {
-		items := rootRows(query)
-		sort.SliceStable(items, func(i, j int) bool {
-			return strings.ToLower(items[i].Title) < strings.ToLower(items[j].Title)
-		})
+		items, exts := rootRows(query)
 		// What was opened most recently comes first, marked, unless the
 		// setting turns the group off.
+		var recent []string
 		if settings.Get(settings.Recent, settings.RecentDefault) != "off" {
 			if entries, err := usage.Load(); err == nil {
-				items = usage.Front(items, usage.Recent(entries, recentCount), recentCount)
+				recent = usage.Recent(entries, recentCount)
 			}
 		}
-		return items, nil
+		return rootOrder(items, rootGroups(exts), recent, query == ""), nil
 	}
 	if top.Kind == "actions" {
 		q := match.New(query)

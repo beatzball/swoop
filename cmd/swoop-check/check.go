@@ -20,7 +20,7 @@ import (
 
 // contract is the version of CONTRACT.md this program checks against. A
 // test holds the two to the same number.
-const contract = "1"
+const contract = "1.1"
 
 // The rules, by the name a finding carries. CONTRACT.md lists the same
 // names with what each asks, and a test holds the two lists together.

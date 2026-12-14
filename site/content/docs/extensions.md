@@ -222,12 +222,20 @@ On macOS this needs Accessibility. The first time, Enter opens System
 Settings, Privacy & Security, Accessibility: turn on swoop-shell-mac (or the
 terminal swoop runs in), and run the row again. Already on and still refused?
 Remove it with the minus button and add it again: a new build needs a new
-grant. Other systems come with their frames.
+grant.
+
+On Linux the rows work under Hyprland, through `hyprctl`. In a terminal they
+move that terminal. A panel that runs swoop sets `SWOOP_SHELL` (any value), and
+then they move the window you were in before the panel. Hyprland places only a
+floating window this way, so a tiled one stays where it is. Other systems come
+with their frames.
 
 ## Used recently, and Stats
 
 The list starts with the five things you opened most recently, marked
-"recent", then everything else in its usual order. Every Enter that opens
+"recent", then your apps, then everything else by title. The window and
+desktop actions come last, under their own headers, Window and Desktop.
+Type, and the best match comes first, with no headers. Every Enter that opens
 something is one line in `~/.local/state/swoop/usage.jsonl`, yours alone and
 never sent anywhere. Type `stats` for the whole picture: what you open most,
 how often, when last, and a fortnight by day. ctrl-k there clears the log;
