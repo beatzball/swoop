@@ -448,3 +448,43 @@ func TestBundledOnce(t *testing.T) {
 		t.Fatalf("listed once: %v, want apps", got)
 	}
 }
+
+// The root-group file names the header an extension's root rows sit
+// under: the whole first line, its spaces squeezed, so a title of two
+// words is one header and a tab cannot break the row it becomes.
+func TestRootGroupReadsTheFileBesideTheExtension(t *testing.T) {
+	skipOnWindows(t)
+	dir := t.TempDir()
+	for _, n := range []string{"plain", "one", "two", "blank"} {
+		fake(t, dir, n, "exit 0\n")
+	}
+	write := func(name, body string) {
+		if err := os.WriteFile(filepath.Join(dir, name, RootGroupFile), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("one", "Window\n")
+	write("two", "  Odd \t Jobs  \nignored\n")
+	write("blank", "\nDesktop\n")
+	want := map[string]string{"plain": "", "one": "Window", "two": "Odd Jobs", "blank": ""}
+	for _, e := range Discover([]string{dir}) {
+		if got := e.RootGroup(); got != want[e.Name] {
+			t.Errorf("%s: RootGroup = %q, want %q", e.Name, got, want[e.Name])
+		}
+	}
+}
+
+// TestBundledRootGroups holds which of the repository's extensions sit
+// under a header at the root, and which.
+func TestBundledRootGroups(t *testing.T) {
+	skipOnWindows(t)
+	var got []string
+	for _, e := range DiscoverAll([]string{filepath.Join("..", "..", "extensions")}) {
+		if g := e.RootGroup(); g != "" {
+			got = append(got, e.Name+"="+g)
+		}
+	}
+	if strings.Join(got, ",") != "system=Desktop,window=Window" {
+		t.Fatalf("root groups: %v, want system=Desktop,window=Window", got)
+	}
+}

@@ -10,9 +10,12 @@
 // The launcher's panel does not take focus from the app you were in, so
 // that app's window is the one a row moves. On macOS it goes through the
 // Accessibility API, which needs the permission; without it, run opens
-// the settings pane and the preview says what to switch on. The
-// arithmetic is in geometry.go, apart from the calls, so it is tested on
-// every OS.
+// the settings pane and the preview says what to switch on. On Linux it
+// goes through hyprctl under Hyprland. A panel there that runs the
+// launcher does take focus, so when SWOOP_SHELL says the launcher runs in
+// one, the row moves the window focused before it. The arithmetic is
+// in geometry.go, and what hyprctl says in hyprland.go, apart from the
+// calls, so both are tested on every OS.
 package main
 
 import (

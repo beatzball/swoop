@@ -32,6 +32,8 @@ const envIcons = "SWOOP_ICONS"
 
 // rootRows is every extension's rows for the root: the kept rows of the
 // ones listed once per launch, and what the rest answer for the text.
+// The extensions that are on come back too, for rootGroups, so the
+// folders are read once per reload.
 // The first call of a run lists both sorts side by side, so a long list
 // kept for the run costs the start no more than the slowest extension.
 //
@@ -47,9 +49,10 @@ const envIcons = "SWOOP_ICONS"
 // turned on since is listed then, late: without pictures, which the
 // terminal took at the start. One whose list failed is not kept, and is
 // asked again at the next reload, as any other extension is.
-func rootRows(query string) []protocol.Item {
+func rootRows(query string) ([]protocol.Item, []ext.Extension) {
+	exts := ext.Discover(ext.Dirs())
 	var once, live []ext.Extension
-	for _, e := range ext.Discover(ext.Dirs()) {
+	for _, e := range exts {
 		if e.Once() {
 			once = append(once, e)
 		} else {
@@ -108,7 +111,7 @@ func rootRows(query string) []protocol.Item {
 			items = append(items, it)
 		}
 	}
-	return append(items, rest...)
+	return append(items, rest...), exts
 }
 
 // failed says what the lists that failed said: one line on stderr each,

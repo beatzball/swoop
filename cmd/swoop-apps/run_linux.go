@@ -23,6 +23,11 @@ func run(path, action string) error {
 	case "", "open":
 		if gio, err := exec.LookPath("gio"); err == nil {
 			cmd := exec.Command(gio, "launch", path)
+			// A session of its own, as in launchExec: an app that gio
+			// starts itself, rather than through D-Bus, is its child, and
+			// would be hung up when the launcher's terminal closes.
+			// Chromium browsers quit on that.
+			cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 			cmd.Stderr = stderr()
 			return cmd.Run()
 		}

@@ -1,11 +1,10 @@
-//go:build !darwin || !cgo
+//go:build !linux && (!darwin || !cgo)
 
 package main
 
 import "errors"
 
-// Linux (X11 through wmctrl, Wayland per compositor) and Windows
-// (SetWindowPos) come with their frames.
+// Windows (SetWindowPos) comes with its frame. Linux is window_linux.go.
 var errNotHere = errors.New("not implemented on this OS yet")
 
 type Window struct {

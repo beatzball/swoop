@@ -1,6 +1,6 @@
 # The swoopkit extension contract
 
-**contract 1**, 2026-10-02
+**contract 1.1**, 2026-12-13
 
 This is the contract between swoopkit's launcher and an extension: what
 the launcher promises, and what an extension must do. It is the current
@@ -63,7 +63,7 @@ chmod +x ~/.config/swoop/extensions/hello/hello
 swoop-check ~/.config/swoop/extensions/hello
 ```
 
-`swoop-check` prints `hello: meets contract 1`. Run `swoop` in a
+`swoop-check` prints `hello: meets contract 1.1`. Run `swoop` in a
 terminal, type `bonj`, press Enter: the launcher closes and the terminal
 shows `greeting: fr`.
 
@@ -330,7 +330,7 @@ printf '%s\t%s\t%s\t%s\t%s\n' t/2 toggle '' 'Send the report' ''
 
 ## The files beside the program
 
-Five small files in the extension's folder tell the launcher something
+Six small files in the extension's folder tell the launcher something
 before it runs anything. Each is optional. The launcher reads them; the
 extension only ships them.
 
@@ -455,6 +455,36 @@ place of its glyph. The glyph is the fallback. Today only a macOS
 application bundle gives an icon.
 
 **The extension** must make each row's id the path of a file.
+
+### root-group
+
+The title of a header, on the first line.
+
+```
+Window
+```
+
+**The launcher**: at the root, the extension's rows sit under a header
+with that title, after every row that has no header. Extensions that
+name the same title share one header.
+
+With the bar empty, the root list is, in this order:
+
+1. the five rows opened most recently, newest first, unless the user
+   turned that off. A recent row is not shown again under its header
+2. the rows of the extension called `apps`
+3. the rows of every other extension that names no group
+4. the groups, each under its header: `Window`, then `Desktop`, then any
+   other by title. A header with no row left under it is not shown
+
+Within each part the rows go by title. With text in the bar there are no
+headers: the rows are ranked by how well they match, and a header could
+not stay over its rows.
+
+**The extension**: this is for rows that belong together and are
+looked for less often than an app: moving a window, putting the machine
+to sleep. Spaces in the line are squeezed to one. The bundled `window`
+extension ships `Window`, and `system` ships `Desktop`.
 
 ## The variables
 
@@ -587,7 +617,7 @@ hello: line: list: line 2 has 4 fields, not 5
 ```
 
 It exits 0 when the extension meets the contract, and then prints
-`hello: meets contract 1`. It takes a folder, or the program in it, and
+`hello: meets contract 1.1`. It takes a folder, or the program in it, and
 any number of them.
 
 It asks only the verbs that read: `list`, `view`, `preview`, `actions`,
@@ -639,3 +669,7 @@ any version.
   as [issue #2](https://github.com/beatzball/swoop/issues/2) held it on
   that day, written as one text. The issue stays as the history of how
   each part was added, and why
+- **1.1**, 2026-12-13. A sixth file beside the program,
+  [`root-group`](#root-group): it puts the extension's root rows under
+  a header, after the rest. The root list's order is written down with
+  it: the recent rows, the apps, the rest, then the groups

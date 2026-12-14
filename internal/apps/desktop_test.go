@@ -113,3 +113,46 @@ func TestDesktopItems(t *testing.T) {
 		}
 	}
 }
+
+func TestIDWord(t *testing.T) {
+	for name, want := range map[string]string{
+		"org.gnome.Nautilus.desktop":    "nautilus",
+		"com.mitchellh.ghostty.desktop": "ghostty",
+		"ORG.Example.App.desktop":       "app",
+		// Not a reverse-DNS id: the file name is a handle, often a
+		// distribution's own, not the name people type.
+		"firefox.desktop":                    "",
+		"nm-connection-editor.desktop":       "",
+		"example-web-app.desktop":            "",
+		"org.gnome.desktop":                  "",
+		"io.example.app.desktop.desktop":     "",
+		"org.freedesktop.IBus.Setup.desktop": "setup",
+	} {
+		if got := idWord(name); got != want {
+			t.Errorf("idWord(%q) = %q, want %q", name, got, want)
+		}
+	}
+}
+
+// The last part of the desktop file id is a word the app is found by, shown
+// dim after its name. Keywords= is not used: its lists are long, and a word
+// that matches is a word that shows.
+func TestDesktopItemsFoundByIDWord(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "applications")
+	writeDesktop(t, dir, "org.gnome.Nautilus.desktop",
+		"[Desktop Entry]\nType=Application\nName=Files\nExec=nautilus\nKeywords=folder;manager;explore;disk;filesystem;nautilus;\n")
+	writeDesktop(t, dir, "firefox.desktop",
+		"[Desktop Entry]\nType=Application\nName=Firefox\nExec=firefox\n")
+	items := desktopItems([]string{dir})
+	for _, q := range []string{"files", "nautilus"} {
+		if got := found(items, q); len(got) != 1 || got[0] != "Files nautilus" {
+			t.Errorf("%q finds %q, want [Files nautilus]", q, got)
+		}
+	}
+	if got := found(items, "filesystem"); len(got) != 0 {
+		t.Errorf("%q finds %q, want nothing: Keywords= is not read", "filesystem", got)
+	}
+	if got := found(items, "firefox"); len(got) != 1 || got[0] != "Firefox" {
+		t.Errorf("%q finds %q, want [Firefox] with nothing after it", "firefox", got)
+	}
+}
