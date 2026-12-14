@@ -9,6 +9,10 @@ so here.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-14
+
+The list puts your apps first and groups the window and desktop actions; on Linux, window rows work under Hyprland and apps are found by a second name.
+
 ### Added
 
 - **Apps are found by a second name.** On Linux an app is also found by
@@ -918,7 +922,8 @@ build and test but have no app source or frame yet.
 The first run on a machine converts every app icon once and costs about half
 a second (#19).
 
-[Unreleased]: https://github.com/beatzball/swoop/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/beatzball/swoop/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/beatzball/swoop/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/beatzball/swoop/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/beatzball/swoop/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/beatzball/swoop/compare/v0.15.1...v0.16.0
