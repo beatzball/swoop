@@ -2062,3 +2062,91 @@
 {"metric": "nav.enter", "ms": 9.57, "commit": "e4ff0450dd5b", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 15}
 {"metric": "nav.esc", "ms": 9.49, "commit": "e4ff0450dd5b", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 15}
 {"metric": "size.archive", "kb": 21615, "commit": "e4ff0450dd5b", "os": "windows", "runner": "windows-latest", "budget": 30000}
+{"metric": "nav.rows", "ms": 53.92, "rows": 137, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 120}
+{"metric": "view.tasks", "ms": 2.48, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 15}
+{"metric": "view.settings", "ms": 3.64, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 15}
+{"metric": "nav.step", "ms": 2.56, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 15}
+{"metric": "preview.app", "ms": 12.42, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 80}
+{"metric": "preview.note", "ms": 15.31, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 80}
+{"metric": "list.ai", "ms": 12.11, "rows": 0, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.apps", "ms": 7.8, "rows": 87, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.calc", "ms": 4.13, "rows": 0, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.click", "ms": 6.37, "rows": 0, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.clipboard", "ms": 5.89, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.define", "ms": 5.49, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.emoji", "ms": 8.47, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.files", "ms": 4.61, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.links", "ms": 6.97, "rows": 5, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.notes", "ms": 7.7, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.reminders", "ms": 7.51, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.settings", "ms": 8.8, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.snippets", "ms": 7.78, "rows": 11, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.stats", "ms": 6.64, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.system", "ms": 4.44, "rows": 5, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.tasks", "ms": 9.2, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "list.window", "ms": 9.88, "rows": 19, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 50}
+{"metric": "nav.enter", "ms": 3.61, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 15}
+{"metric": "nav.esc", "ms": 3.49, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 15}
+{"metric": "open", "ms": 121.61, "rows": 138, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 10, "budget": 300}
+{"metric": "key.root", "ms": 69.18, "rows": 137, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 150}
+{"metric": "key.tasks", "ms": 44.54, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 150}
+{"metric": "key.settings", "ms": 51.11, "rows": 1, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 150}
+{"metric": "move.app", "ms": 26.16, "rows": 138, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 80}
+{"metric": "move.note", "ms": 19.44, "rows": 21, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 80}
+{"metric": "enter", "ms": 47.02, "rows": 21, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 150}
+{"metric": "esc", "ms": 248.57, "rows": 136, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 20, "budget": 400}
+{"metric": "frame.show", "ms": 1.27, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 10, "budget": 32}
+{"metric": "frame.hide", "ms": 1.84, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "runs": 10, "budget": 32}
+{"metric": "size.memory", "kb": 65952, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "budget": 120000}
+{"metric": "size.archive", "kb": 24251, "commit": "e1fe7dca7741", "os": "darwin", "runner": "macos-latest", "budget": 30000}
+{"metric": "nav.rows", "ms": 28.01, "rows": 148, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 120}
+{"metric": "view.tasks", "ms": 1.37, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 15}
+{"metric": "view.settings", "ms": 1.89, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 15}
+{"metric": "nav.step", "ms": 1.21, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 15}
+{"metric": "preview.app", "ms": 5.23, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 80}
+{"metric": "preview.note", "ms": 6.55, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 80}
+{"metric": "list.ai", "ms": 5.76, "rows": 0, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.apps", "ms": 4.8, "rows": 100, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.calc", "ms": 2.67, "rows": 0, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.click", "ms": 4.84, "rows": 0, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.clipboard", "ms": 2.61, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.define", "ms": 2.66, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.emoji", "ms": 3.68, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.files", "ms": 2.58, "rows": 0, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.links", "ms": 3.85, "rows": 5, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.notes", "ms": 4.82, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.reminders", "ms": 4.69, "rows": 0, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.settings", "ms": 4.24, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.snippets", "ms": 3.87, "rows": 11, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.stats", "ms": 3.62, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.system", "ms": 2.71, "rows": 5, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.tasks", "ms": 3.89, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "list.window", "ms": 3.85, "rows": 19, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 50}
+{"metric": "nav.enter", "ms": 2.01, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 15}
+{"metric": "nav.esc", "ms": 2.13, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 15}
+{"metric": "open", "ms": 71.72, "rows": 149, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 10, "budget": 300}
+{"metric": "key.root", "ms": 39.72, "rows": 148, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 150}
+{"metric": "key.tasks", "ms": 29.9, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 150}
+{"metric": "key.settings", "ms": 24.27, "rows": 1, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 150}
+{"metric": "move.app", "ms": 10.49, "rows": 149, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 80}
+{"metric": "move.note", "ms": 11.45, "rows": 21, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 80}
+{"metric": "enter", "ms": 31.17, "rows": 21, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 150}
+{"metric": "esc", "ms": 153.77, "rows": 147, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "runs": 20, "budget": 400}
+{"metric": "size.archive", "kb": 21513, "commit": "e1fe7dca7741", "os": "linux", "runner": "ubuntu-latest", "budget": 30000}
+{"metric": "nav.rows", "ms": 11.73, "rows": 0, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 120}
+{"metric": "view.tasks", "ms": 8.33, "rows": 1, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 15}
+{"metric": "view.settings", "ms": 10.52, "rows": 1, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 15}
+{"metric": "nav.step", "ms": 8.07, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 15}
+{"metric": "list.ai", "ms": 11.31, "rows": 0, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "list.apps", "ms": 8.08, "rows": 0, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "list.emoji", "ms": 7.49, "rows": 1, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "list.links", "ms": 7.89, "rows": 5, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "list.notes", "ms": 8.95, "rows": 1, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "list.settings", "ms": 9.51, "rows": 1, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "list.snippets", "ms": 8.12, "rows": 11, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "list.stats", "ms": 7.25, "rows": 1, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "list.tasks", "ms": 8.11, "rows": 1, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "list.window", "ms": 7.93, "rows": 19, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 50}
+{"metric": "nav.enter", "ms": 9.76, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 15}
+{"metric": "nav.esc", "ms": 9.36, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "runs": 20, "budget": 15}
+{"metric": "size.archive", "kb": 21710, "commit": "e1fe7dca7741", "os": "windows", "runner": "windows-latest", "budget": 30000}
