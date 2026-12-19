@@ -36,6 +36,7 @@ test: build
 	scripts/launchd-test
 	scripts/template-test
 	scripts/reminders-test
+	scripts/click-test
 	scripts/codesign-test
 	scripts/contract-test
 

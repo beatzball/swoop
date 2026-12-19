@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# click: one row that clicks a button in the app you were in, by its name.
+# Enter puts the launcher away and opens neru's search over that app: type
+# part of the button's name, Enter, and it is clicked.
+#
+# Finding the buttons, the search and the click are neru's
+# (github.com/y3owk1n/neru), a program of its own with a permission of its
+# own. Without it on PATH there is no row.
+#
+# The names are typed in neru's search and not in the launcher, because
+# neru reads the app that has the keyboard. While the panel is open that is
+# the panel, and neru finds no buttons at all.
+set -euo pipefail
+
+# ready: neru answers. It does not until it runs and has Accessibility.
+ready() { neru status >/dev/null 2>&1; }
+
+# search waits for the panel to go, then opens the search. neru cannot name
+# the app in front while the panel has the keyboard, since the frame is a
+# bare program with no bundle id, so the first name it gives is the app the
+# user was in. Five seconds, and it gives up: a search that opens long after
+# Enter would take the keys from whatever the user is doing by then.
+search() {
+  local i
+  for ((i = 0; i < 100; i++)); do
+    if neru query app >/dev/null 2>&1; then
+      exec neru hints --search --action left_click
+    fi
+    sleep 0.05
+  done
+}
+
+case "${1:-}" in
+  list)
+    [ "$(uname -s)" = Darwin ] && command -v neru >/dev/null 2>&1 || exit 0
+    printf '%s\t%s\t%s\t%s\t%s\n' button command '' 'Click a Button' 'Type its name, in the app you were in'
+    ;;
+  preview)
+    echo 'Click a Button'
+    echo
+    if ready; then
+      echo 'Enter, then type part of the name of a button, a link or a'
+      echo 'field. Enter clicks it. When several match, type the letters'
+      echo 'on the one you want. Esc, Esc leaves.'
+    else
+      echo 'neru is not running, or it waits for Accessibility.'
+      echo
+      echo 'Enter starts it. Then turn on Neru in System Settings,'
+      echo 'Privacy & Security, Accessibility, and try again.'
+    fi
+    ;;
+  run)
+    [ "${2:-}" = button ] || { echo "unknown id: ${2:-}" >&2; exit 2; }
+    ready || open -a Neru
+    # The panel goes only after this program ends, so the wait is done
+    # behind it. The launcher's terminal closes then too; the hangup that
+    # sends must not stop the wait.
+    (trap '' HUP; search) </dev/null >/dev/null 2>&1 &
+    ;;
+  *)
+    echo "usage: click list | preview <id> | run <id>" >&2
+    exit 2
+    ;;
+esac

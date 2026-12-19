@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# click-test: extensions/click against a pretend neru, so it needs neither
+# the program nor a permission, and clicks nothing. The fake answers
+# `query app` only once the file "gone" is there, as the real one does only
+# once the launcher's panel is away, and logs every search it is asked for.
+#
+# What it holds the script to: no neru, no row; Enter returns at once; the
+# search opens after the panel goes and never before; a panel that stays
+# gets no search; a neru that is not running is started.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/swoop-click-test.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+click="$root/extensions/click/click"
+export SWOOP_TEST_DIR="$tmp"
+log="$tmp/log"
+
+mkdir -p "$tmp/bin" "$tmp/mac" "$tmp/linux"
+cat > "$tmp/bin/neru" <<'EOF'
+#!/bin/sh
+case "$1 ${2:-}" in
+  'status ')   [ ! -e "$SWOOP_TEST_DIR/down" ] ;;
+  'query app') echo asked >> "$SWOOP_TEST_DIR/asked"; [ -e "$SWOOP_TEST_DIR/gone" ] ;;
+  *)           echo "neru $*" >> "$SWOOP_TEST_DIR/log" ;;
+esac
+EOF
+cat > "$tmp/bin/open" <<'EOF'
+#!/bin/sh
+echo "open $*" >> "$SWOOP_TEST_DIR/log"
+EOF
+# One system's name each, so both run on either.
+printf '#!/bin/sh\necho Darwin\n' > "$tmp/mac/uname"
+printf '#!/bin/sh\necho Linux\n' > "$tmp/linux/uname"
+chmod +x "$tmp/bin/"* "$tmp/mac/"* "$tmp/linux/"*
+# Not the caller's PATH: a real neru on it would answer, and click.
+base=/usr/bin:/bin
+export PATH="$tmp/bin:$tmp/mac:$base"
+
+fail() { echo "click-test: $*" >&2; exit 1; }
+reset() { rm -f "$tmp/gone" "$tmp/down" "$tmp/asked"; : > "$log"; }
+# until_true <what> <command...>: ten seconds for it to come true.
+until_true() {
+  local what="$1" i; shift
+  for ((i = 0; i < 200; i++)); do "$@" && return 0; sleep 0.05; done
+  fail "waited ten seconds for $what"
+}
+asked() { [ -e "$tmp/asked" ] && [ "$(wc -l < "$tmp/asked")" -ge "$1" ]; }
+logged() { [ -s "$log" ]; }
+
+reset
+[ "$("$click" list | awk -F '\t' '{print NF, $1}')" = '5 button' ] || fail "with neru, list is not its one row"
+[ -z "$(PATH="$tmp/mac:$base" "$click" list)" ] || fail "a row without neru"
+[ -z "$(PATH="$tmp/bin:$tmp/linux:$base" "$click" list)" ] || fail "a row on Linux"
+
+# The output is read to its end, so a wait that held it open would hang here.
+reset
+out="$("$click" run button)"
+[ -z "$out" ] || fail "run printed: $out"
+until_true "the wait to ask for the app" asked 3
+logged && fail "it did not wait for the panel: $(cat "$log")"
+touch "$tmp/gone"
+until_true "the search" logged
+[ "$(cat "$log")" = 'neru hints --search --action left_click' ] || fail "the search was: $(cat "$log")"
+
+# A panel that never goes. The pause is faked away, so this is quick.
+reset
+printf '#!/bin/sh\n' > "$tmp/mac/sleep"; chmod +x "$tmp/mac/sleep"
+"$click" run button
+PATH="$base" until_true "the wait to give up" asked 100
+PATH="$base" sleep 0.3
+[ "$(wc -l < "$tmp/asked" | tr -d ' ')" = 100 ] || fail "it did not give up after 100 tries"
+logged && fail "it searched with the panel still there: $(cat "$log")"
+rm "$tmp/mac/sleep"
+
+reset
+touch "$tmp/down" "$tmp/gone"
+case "$("$click" preview button)" in
+  *'not running'*) ;;
+  *) fail "the preview does not say neru is down" ;;
+esac
+"$click" run button
+until_true "neru to be started" grep -q '^open -a Neru$' "$log"
+
+if "$click" run nothing 2>/dev/null; then fail "an unknown id was run"; fi
+echo "click-test: ok"

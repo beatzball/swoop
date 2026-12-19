@@ -30,6 +30,7 @@ Extensions. ctrl-k on a row shows what else that row can do.
 | `search files` | files by name | files |
 | `define` | a dictionary | define |
 | `left half`, `maximize` | window moves | window |
+| `click` | a button in the app you were in, clicked by name | click |
 | `stats` | what you open most | stats |
 | `sleep`, `lock` | a few things a Mac can do | system |
 | `settings` | [Settings](/docs/settings) | settings |
@@ -229,6 +230,29 @@ move that terminal. A panel that runs swoop sets `SWOOP_SHELL` (any value), and
 then they move the window you were in before the panel. Hyprland places only a
 floating window this way, so a tiled one stays where it is. Other systems come
 with their frames.
+
+## Click a button by its name
+
+Type `click`, Enter, and the launcher goes away and a search opens over the
+app you were in. Type part of the name of a button, a link or a field, Enter,
+and it is clicked. When several match, each one shows letters: type the
+letters on the one you want. Esc, Esc leaves without a click.
+
+The finding and the clicking are done by [neru](https://github.com/y3owk1n/neru),
+a free program of its own, on macOS here. The row shows only when it is
+installed:
+
+```sh
+brew install --cask y3owk1n/tap/neru
+open -a Neru
+```
+
+neru needs its own Accessibility permission: in System Settings, Privacy &
+Security, Accessibility, turn on Neru. It also takes hotkeys of its own:
+cmd+shift with Space, S, G, C and B. If you moved the launcher to
+cmd+shift+space, neru gets that key first and the launcher does not open; its
+[configuration](https://neru.kylewong.my/) changes a key or turns it off. A
+button its app gives no name cannot be found by typing.
 
 ## Used recently, and Stats
 
