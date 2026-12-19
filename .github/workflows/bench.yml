@@ -76,7 +76,9 @@ jobs:
         run: |
           mkdir -p "$HOME/.local/bin"
           curl -fsSL -o "$RUNNER_TEMP/hyperfine.zip" https://github.com/sharkdp/hyperfine/releases/download/v1.20.0/hyperfine-v1.20.0-x86_64-pc-windows-msvc.zip
-          unzip -j "$RUNNER_TEMP/hyperfine.zip" '*/hyperfine.exe' -d "$HOME/.local/bin"
+          # Windows' own tar, which reads a zip. Git's bash has a tar that
+          # does not, and no unzip since Git for Windows 2.56.1.2.
+          "$SYSTEMROOT/System32/tar.exe" -xf "$RUNNER_TEMP/hyperfine.zip" -C "$HOME/.local/bin" --strip-components 1 '*/hyperfine.exe'
           cygpath -w "$HOME/.local/bin" >> "$GITHUB_PATH"
       # The frame, for its show and hide and for the archive's size. The
       # same cache as ci.yml, by the same key.
