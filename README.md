@@ -376,6 +376,15 @@ value), and then they move the window you were in before the panel.
 Hyprland places only a floating window this way, so a tiled one stays
 where it is. Other systems come with their frames.
 
+## Click a button by its name
+
+Type `click`, Enter, and the launcher goes away and a search opens over
+the app you were in. Type part of the name of a button, a link or a field,
+Enter, and it is clicked. The search and the click are
+[neru](https://github.com/y3owk1n/neru)'s, a free program of its own with
+its own Accessibility permission and its own hotkeys; the row shows only on
+a Mac that has it (`brew install --cask y3owk1n/tap/neru`).
+
 ## Used recently, and Stats
 
 The list starts with the five things you opened most recently, marked

@@ -9,6 +9,14 @@ so here.
 
 ## [Unreleased]
 
+### Added
+
+- **Click a button by its name.** Type `click`, Enter, and the launcher
+  goes away and a search opens over the app you were in: type part of a
+  button's name, Enter, and it is clicked. The search and the click are
+  [neru](https://github.com/y3owk1n/neru)'s, a separate program, so the row
+  shows only on a Mac that has it
+
 ## [0.18.0] - 2026-12-14
 
 The list puts your apps first and groups the window and desktop actions; on Linux, window rows work under Hyprland and apps are found by a second name.
