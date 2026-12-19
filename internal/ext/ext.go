@@ -136,15 +136,22 @@ func DiscoverAll(dirs []string) []Extension {
 			continue
 		}
 		for _, e := range entries {
-			if !e.IsDir() || seen[e.Name()] {
+			if seen[e.Name()] {
 				continue
 			}
-			exe := filepath.Join(dir, e.Name(), e.Name())
+			extDir := filepath.Join(dir, e.Name())
+			if !e.IsDir() {
+				st, err := os.Stat(extDir)
+				if err != nil || !st.IsDir() {
+					continue
+				}
+			}
+			exe := filepath.Join(extDir, e.Name())
 			if !executable(exe) {
 				continue
 			}
 			seen[e.Name()] = true
-			exts = append(exts, Extension{Name: e.Name(), Dir: filepath.Join(dir, e.Name()), Exe: exe})
+			exts = append(exts, Extension{Name: e.Name(), Dir: extDir, Exe: exe})
 		}
 	}
 	sort.Slice(exts, func(i, j int) bool { return exts[i].Name < exts[j].Name })
