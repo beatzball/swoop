@@ -46,6 +46,12 @@ func TestRunSetsAndClamps(t *testing.T) {
 	if got := settings.Get(settings.Web, "off"); got != "on" {
 		t.Fatalf("web: %q", got)
 	}
+	if err := run("layout=bottom"); err != nil {
+		t.Fatal(err)
+	}
+	if got := settings.BarLayout(); got != "bottom" {
+		t.Fatalf("layout: %q", got)
+	}
 	if err := run("nosuch=1"); err == nil {
 		t.Fatal("an unknown key is refused")
 	}
@@ -315,7 +321,10 @@ func TestSettingsFilterByWords(t *testing.T) {
 		"NVIM edit": "Editor",
 		"folder":    "Open the config folder",
 		"ext":       "Extensions",
-		"key nvim":  "",
+		// The search bar's choices never say "preview" (#333).
+		"preview":  "Preview width",
+		"layout":   "Search bar",
+		"key nvim": "",
 		// The letters in order, with others in between (#201).
 		"akey":   "API key",
 		"apiurl": "API URL",

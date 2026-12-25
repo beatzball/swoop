@@ -39,6 +39,29 @@ const (
 	PreviewMax     = 80
 )
 
+// Layout is the key for where the search bar goes: "side", over the
+// list with the preview beside it; "top" or "bottom", across the whole
+// window, with the preview stacked under or over the list. fzf gives a
+// preview on the side the full height of the window, so a bar across
+// the whole width needs the preview stacked (#333).
+const (
+	Layout        = "layout"
+	LayoutDefault = "side"
+)
+
+// BarLayout is the layout setting: "top" or "bottom" as written, and
+// "side" for no setting and for anything else, since a typo must not
+// move the bar.
+func BarLayout() string { return barLayout(Get(Layout, LayoutDefault)) }
+
+func barLayout(value string) string {
+	switch value {
+	case "top", "bottom":
+		return value
+	}
+	return LayoutDefault
+}
+
 // Render is the key for the command that renders an AI answer, markdown
 // on its stdin, styled text on its stdout: `render = glow -s dark`, or
 // `render = swoop-md`. Unset, the built-in renderer runs in-process.

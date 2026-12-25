@@ -291,12 +291,23 @@ func Actions(st *State, id, kind, title, query string, pos int) string {
 // default is what a fresh install shows.
 var PreviewPercent = 58
 
+// Layout is where the search bar goes: "side", "top" or "bottom", the
+// settings file's layout. cmd/swoop-nav sets it at start; the default
+// is what a fresh install shows.
+var Layout = "side"
+
 // Window is fzf's preview window for a pane: on the right, a border on
 // its left, the width from PreviewPercent, lines cut at the edge. A view
 // may ask for its own in its views file: wrapped, because a transcript
 // is prose; following, so a growing answer keeps its end in view; a
 // width of its own. bin/swoop asks swoop-nav for the plain one at start,
 // and every pane change sets the one it needs.
+//
+// With the bar across the top or the bottom, the preview goes under or
+// over the list instead, and its size is its height: fzf gives a preview
+// on the side the full height, so the bar could not run the whole width
+// beside it (#333). bin/swoop picks fzf's layout from the first word of
+// this answer, so the bar and the preview never disagree.
 func Window(p ext.Pane) string {
 	percent, flags := PreviewPercent, "nowrap"
 	if p.Percent > 0 {
@@ -307,6 +318,12 @@ func Window(p ext.Pane) string {
 	}
 	if p.Follow {
 		flags += ",follow"
+	}
+	switch Layout {
+	case "top":
+		return fmt.Sprintf("down,%d%%,border-top,%s", percent, flags)
+	case "bottom":
+		return fmt.Sprintf("up,%d%%,border-bottom,%s", percent, flags)
 	}
 	return fmt.Sprintf("right,%d%%,border-left,%s", percent, flags)
 }
