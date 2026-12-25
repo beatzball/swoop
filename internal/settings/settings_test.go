@@ -22,6 +22,28 @@ func TestWeekStart(t *testing.T) {
 	}
 }
 
+func TestBarLayout(t *testing.T) {
+	for value, want := range map[string]string{
+		"side": "side", "top": "top", "bottom": "bottom",
+		// Anything else is the default: a typo must not move the bar.
+		"": "side", "Top": "side", "left": "side",
+	} {
+		if got := barLayout(value); got != want {
+			t.Errorf("barLayout(%q) = %q, want %q", value, got, want)
+		}
+	}
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	if got := BarLayout(); got != LayoutDefault {
+		t.Fatalf("no file: %q", got)
+	}
+	if err := Set(Layout, "bottom"); err != nil {
+		t.Fatal(err)
+	}
+	if got := BarLayout(); got != "bottom" {
+		t.Fatalf("from the file: %q", got)
+	}
+}
+
 func TestGetAndSetKeepOtherLines(t *testing.T) {
 	text := "# mine\npreview = 60\n\nhotkey = alt+space\n"
 	if got := get(text, "preview", "58"); got != "60" {

@@ -477,7 +477,16 @@ esac
 #   --preview-window:
 #                from swoop-nav, which reads the width the user last chose
 #                from ~/.config/<name>/config; 58% to start with. nav builds
-#                the same string for the panes that change the window
+#                the same string for the panes that change the window. With
+#                the layout setting at top or bottom the preview goes under
+#                or over the list, so the bar can run the whole width (#333)
+#   --layout:    follows the preview window: reverse puts the bar on top,
+#                over the list, or across the top over a preview under the
+#                list. A preview over the list takes reverse-list, the bar
+#                across the bottom and the list still read from the top.
+#                fzf's own default would turn the list over: each header
+#                under its rows, and up no longer toward the first row,
+#                which is what nav.Step takes it to mean
 #   alt-left, alt-right:
 #                move the divider: alt-left gives the preview 5% more,
 #                alt-right gives the list 5% more, and the width is
@@ -565,6 +574,11 @@ if [ -e "$SWOOP_ONCE.late" ]; then
   rm -f "$SWOOP_ONCE.late"
   again="+reload(swoop-nav rows)"
 fi
+# The preview window, and fzf's layout from it: a preview over the list
+# puts the bar across the bottom. See --layout above.
+window="$(swoop-nav window)"
+layout=reverse
+case "$window" in up,*) layout=reverse-list ;; esac
 # One binding for each key an extension claims. They go in the positional
 # parameters, which this script does not read past this point: an empty
 # "$@" is safe under set -u in the bash macOS ships, and an empty array is
@@ -582,13 +596,13 @@ fzf < "$rows" \
   --nth 1 \
   --tabstop 1 \
   --tiebreak 'begin,length,index' \
-  --layout reverse \
+  --layout "$layout" \
   --no-info \
   --prompt '  ' \
   --pointer '▶' \
   --gutter ' ' \
   --preview 'swoop-preview {1}' \
-  --preview-window "$(swoop-nav window)" \
+  --preview-window "$window" \
   --bind 'alt-left:transform:swoop-nav divider +5' \
   --bind 'alt-right:transform:swoop-nav divider -5' \
   --bind 'ctrl-u:preview-half-page-up,ctrl-d:preview-half-page-down' \

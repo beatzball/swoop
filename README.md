@@ -400,7 +400,7 @@ the log; Settings turns the group off.
 
 Type `settings` and press Enter, or cmd+, in the frame (alt+, in a
 terminal). One row per setting, the current value beside it; Enter on a row
-to change it: the hotkey, the preview width, the AI model, whether the model
+to change it: the hotkey, the preview width, where the search bar goes, the AI model, whether the model
 may search the web, the editor notes and tasks open in, the day the week starts on, what
 draws the transcript. Typing filters the rows by words, in any order, in a
 title or a value: `key api` finds API key, `nvim` finds Editor when that is

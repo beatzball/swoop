@@ -26,6 +26,7 @@ filter the same way, and so does every other view.
 |---|---|---|
 | Hotkey | `hotkey` | the key that shows the panel |
 | Preview width | `preview` | where the divider between the list and the preview sits, in percent |
+| Search bar | `layout` | `side`, over the list with the preview beside it; `top` or `bottom`, across the whole width, with the preview under or over the list. Shows the next time the launcher opens |
 | AI model | `ai` | which command answers in [Ask AI](/docs/ask-ai) |
 | Web search for AI | `web` | whether that model may search the web |
 | API URL | `ai_url` | the server an `openai:` or `lmstudio:` model talks to |

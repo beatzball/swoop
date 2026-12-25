@@ -48,6 +48,7 @@ func main() {
 		os.Exit(2)
 	}
 	nav.PreviewPercent = settings.PreviewPercent()
+	nav.Layout = settings.BarLayout()
 	if os.Args[1] == "window" {
 		// bin/swoop's --preview-window at start. No state needed.
 		fmt.Println(nav.Window(ext.Pane{}))

@@ -353,6 +353,30 @@ func TestDividerKeepsThePanesShape(t *testing.T) {
 	}
 }
 
+// With the search bar across the top or the bottom the preview is
+// stacked under or over the list, with its border on the side that
+// faces the list, and keeps a pane's own size and flags (#333). bin/swoop
+// reads the first word: "up" alone takes the bar to the bottom.
+func TestWindowFollowsTheLayout(t *testing.T) {
+	old := Layout
+	defer func() { Layout = old }()
+	for layout, want := range map[string][2]string{
+		"side":   {"right,58%,border-left,nowrap", "right,70%,border-left,wrap,follow"},
+		"top":    {"down,58%,border-top,nowrap", "down,70%,border-top,wrap,follow"},
+		"bottom": {"up,58%,border-bottom,nowrap", "up,70%,border-bottom,wrap,follow"},
+		// One swoop-nav was not told: the default, never an empty window.
+		"": {"right,58%,border-left,nowrap", "right,70%,border-left,wrap,follow"},
+	} {
+		Layout = layout
+		if got := Window(ext.Pane{}); got != want[0] {
+			t.Errorf("%q, plain: %q, want %q", layout, got, want[0])
+		}
+		if got := Window(ext.Pane{Percent: 70, Wrap: true, Follow: true}); got != want[1] {
+			t.Errorf("%q, a pane of its own: %q, want %q", layout, got, want[1])
+		}
+	}
+}
+
 // A view's own preview width is set on the way in, from a key or from
 // Enter on its row, and the user's is put back on the way out.
 func TestAViewsOwnPreviewWidth(t *testing.T) {

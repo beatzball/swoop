@@ -74,7 +74,7 @@ var all = []setting{
 	},
 	{
 		key: settings.Preview, title: "Preview width", icon: "󰤼",
-		explain: "How much of the window the preview takes. The divider keys, cmd+[ and\ncmd+] in the frame, move it 5% a step too.",
+		explain: "How much of the window the preview takes: its width beside the list,\nits height with the search bar across the top or the bottom. The divider\nkeys, cmd+[ and cmd+] in the frame, move it 5% a step too.",
 		value:   func() string { return strconv.Itoa(settings.PreviewPercent()) + "%" },
 		choices: func(string) []choice {
 			var cs []choice
@@ -83,6 +83,20 @@ var all = []setting{
 			}
 			return cs
 		},
+	},
+	{
+		key: settings.Layout, title: "Search bar", icon: "󰽿", words: "layout input top bottom",
+		explain: "Where the search bar goes. Over the list, it leaves the right of the\nwindow to the preview. Across the top or the bottom, it runs the whole\nwidth, and the preview goes under or over the list. A new choice shows\nthe next time " + me.Title + " opens.",
+		value: func() string {
+			now := settings.BarLayout()
+			for _, c := range layouts {
+				if c.value == now {
+					return c.title
+				}
+			}
+			return now
+		},
+		choices: func(string) []choice { return layouts },
 	},
 	{
 		key: settings.AI, title: "AI model", icon: "󰭹",
@@ -216,6 +230,16 @@ var all = []setting{
 			}
 		},
 	},
+}
+
+// layouts are the places for the search bar: the values
+// settings.BarLayout reads, side first, since it is the default. No
+// title says "preview": typing that in Settings finds Preview width
+// alone.
+var layouts = []choice{
+	{value: "side", title: "Over the list", note: "the preview on the right, as it always was"},
+	{value: "top", title: "Across the top", note: "the whole width, the preview under the list"},
+	{value: "bottom", title: "Across the bottom", note: "the whole width, the preview over the list"},
 }
 
 // skinTones are the six emoji tones, 0 for none and 1 to 5 from light

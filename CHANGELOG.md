@@ -16,6 +16,11 @@ so here.
   button's name, Enter, and it is clicked. The search and the click are
   [neru](https://github.com/y3owk1n/neru)'s, a separate program, so the row
   shows only on a Mac that has it
+- **The search bar across the top or the bottom.** Settings, Search bar:
+  over the list, as before, or across the whole width at the top or the
+  bottom, with the preview under or over the list. Preview width then
+  sets the preview's height. A new choice shows the next time the
+  launcher opens
 
 ## [0.18.0] - 2026-12-14
 

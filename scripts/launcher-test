@@ -1575,6 +1575,58 @@ exit 0
             finally:
                 t.kill()
         check("a Homebrew install with the frame stopped: status and the launcher say how to start it", brew_stopped)
+
+        # 22. the search bar across the bottom (#333). layout = bottom
+        # starts fzf with the preview over the list and reverse-list, so
+        # the bar is under the list and the list still reads from the
+        # top. fzf's state does not say where the bar is, and its drawing
+        # moves the cursor a line at a time, so the start is read from
+        # fzf's own command line. Up and Down still step over a header
+        # both ways: nav.Step takes Up to mean toward the first row, and
+        # fzf's default layout, which turns the list over, would break it
+        def layout_bottom():
+            tasks_md = os.path.join(home, ".data", NAME, "tasks.md")
+            with open(config) as f:
+                saved = f.read()
+            # The tasks check before this one leaves its file, which goes
+            # back as it was; without it, there is none to put back.
+            saved_tasks = None
+            if os.path.exists(tasks_md):
+                with open(tasks_md) as f:
+                    saved_tasks = f.read()
+            with open(config, "w") as f:
+                f.write(saved + "layout = bottom\n")
+            os.makedirs(os.path.dirname(tasks_md), exist_ok=True)
+            with open(tasks_md, "w") as f:
+                f.write("- [ ] fake yesterday due: 2026-09-13\n- [ ] fake today due: 2026-09-14\n")
+
+            def titles(s):
+                """The rows' titles: a header's is its third field."""
+                return [m["text"].split("\t")[3] or m["text"].split("\t")[2] for m in s.get("matches", [])]
+            u = Launcher(dict(env, SWOOP_TASKS_NOW="2026-09-14T10:30"))
+            u.key = key
+            try:
+                u.wait_state(lambda s: s["totalCount"] > 3, what="the launcher's list")
+                kids = subprocess.run(["pgrep", "-P", str(u.pid), "fzf"], capture_output=True, text=True).stdout.split()
+                args = subprocess.run(["ps", "-o", "args=", "-p", kids[0]], capture_output=True, text=True).stdout if kids else ""
+                if "--layout reverse-list" not in args or "--preview-window up," not in args:
+                    fail(f"fzf did not start with the bar at the bottom: {args!r}", u.buf)
+                u.press("tasks", lambda s: s["query"] == "tasks" and "ext/tasks/tasks" in cur(s), what="the Tasks row")
+                u.press("\r", lambda s: titles(s) == ["Past due", "fake yesterday", "Today", "fake today"] and "fake yesterday" in cur(s),
+                        screen=r"Tasks > ", what="the tasks under their headers, the first header on top, the cursor on the first task")
+                u.press("\x1b[B", lambda s: "fake today\t" in cur(s), what="Down over the Today header")
+                u.press("\x1b[A", lambda s: "fake yesterday" in cur(s), what="Up over it again")
+                u.press("\x1b[A\x1b[B", lambda s: "fake today\t" in cur(s), what="Up on the first task stays on it, so the Down after it lands on Today's first")
+            finally:
+                u.kill()
+                with open(config, "w") as f:
+                    f.write(saved)
+                if saved_tasks is None:
+                    os.remove(tasks_md)
+                else:
+                    with open(tasks_md, "w") as f:
+                        f.write(saved_tasks)
+        check("the search bar across the bottom: fzf starts that way, and the cursor steps over headers as before", layout_bottom)
     finally:
         L.kill()
         # The worker may still be around on a fast failure.
