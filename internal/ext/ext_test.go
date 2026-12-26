@@ -488,3 +488,24 @@ func TestBundledRootGroups(t *testing.T) {
 		t.Fatalf("root groups: %v, want system=Desktop,window=Window", got)
 	}
 }
+
+func TestDiscoverAllFollowsSymlinkAndSkipsDeadLink(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks require elevated privileges on Windows")
+	}
+	targetRoot := t.TempDir()
+	fake(t, targetRoot, "linked", "exit 0\n")
+
+	extRoot := t.TempDir()
+	if err := os.Symlink(filepath.Join(targetRoot, "linked"), filepath.Join(extRoot, "linked")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(targetRoot, "missing"), filepath.Join(extRoot, "dead")); err != nil {
+		t.Fatal(err)
+	}
+
+	got := DiscoverAll([]string{extRoot})
+	if len(got) != 1 || got[0].Name != "linked" {
+		t.Fatalf("DiscoverAll() = %+v; want single extension "linked"", got)
+	}
+}
